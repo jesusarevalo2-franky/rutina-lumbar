@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Rutina Lumbar</title>
+<style>
+:root {
+  --blue: #2563EB;
+  --blue-light: #EFF6FF;
+  --blue-mid: #BFDBFE;
+  --orange: #F97316;
+  --orange-light: #FFF7ED;
+  --green: #16A34A;
+  --green-light: #F0FDF4;
+  --red: #DC2626;
+  --gray: #64748B;
+  --gray-light: #F8FAFC;
+  --gray-border: #E2E8F0;
+  --text: #0F172A;
+  --text-muted: #64748B;
+  --radius: 16px;
+  --nav-h: 72px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #F1F5F9; color: var(--text); overscroll-behavior: none; }
+#app { max-width: 430px; margin: 0 auto; min-height: 100dvh; background: #fff; position: relative; overflow: hidden; }
+
+/* SCREENS */
+.screen { display: none; flex-direction: column; min-height: 100dvh; padding-bottom: calc(var(--nav-h) + 8px); }
+.screen.active { display: flex; }
+
+/* BOTTOM NAV */
+.bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; height: var(--nav-h); background: #fff; border-top: 1px solid var(--gray-border); display: flex; align-items: center; justify-content: space-around; padding: 0 8px; z-index: 100; }
+.nav-btn { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 16px; border: none; background: none; cursor: pointer; color: var(--text-muted); font-size: 11px; font-weight: 500; border-radius: 12px; transition: color .2s; flex: 1; }
+.nav-btn svg { width: 24px; height: 24px; }
+.nav-btn.active { color: var(--blue); }
+.nav-btn.active svg { stroke: var(--blue); }
+
+/* HEADER */
+.header { padding: 56px 20px 16px; }
+.header h1 { font-size: 26px; font-weight: 700; }
+.header p { color: var(--text-muted); font-size: 14px; margin-top: 2px; }
+
+/* CARDS */
+.card { background: #fff; border-radius: var(--radius); border: 1px solid var(--gray-border); padding: 16px; margin: 0 16px 12px; }
+.card-blue { background: var(--blue); color: #fff; border-color: var(--blue); }
+.card-orange { background: var(--orange-light); border-color: #FED7AA; }
+.card-green { background: var(--green-light); border-color: #BBF7D0; }
+
+/* BUTTONS */
+.btn { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 16px 24px; border-radius: 14px; border: none; font-size: 16px; font-weight: 600; cursor: pointer; transition: opacity .15s, transform .1s; width: 100%; }
+.btn:active { transform: scale(.97); }
+.btn-primary { background: var(--blue); color: #fff; }
+.btn-secondary { background: var(--blue-light); color: var(--blue); }
+.btn-danger { background: #FEE2E2; color: var(--red); }
+.btn-ghost { background: transparent; color: var(--text-muted); border: 1px solid var(--gray-border); }
+.btn-icon { width: 52px; height: 52px; border-radius: 50%; padding: 0; flex: none; }
+
+/* HOME SCREEN */
+.home-hero { background: linear-gradient(135deg, #1D4ED8 0%, #2563EB 60%, #3B82F6 100%); margin: 0; padding: 56px 20px 28px; color: #fff; }
+.hero-greeting { font-size: 14px; opacity: .8; margin-bottom: 4px; }
+.hero-title { font-size: 28px; font-weight: 700; margin-bottom: 4px; }
+.hero-sub { font-size: 14px; opacity: .75; }
+.hero-stats { display: flex; gap: 12px; margin-top: 20px; }
+.hero-stat { background: rgba(255,255,255,.15); border-radius: 12px; padding: 12px 16px; flex: 1; }
+.hero-stat-val { font-size: 22px; font-weight: 700; }
+.hero-stat-lbl { font-size: 11px; opacity: .8; margin-top: 2px; }
+.section-title { font-size: 13px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px; margin: 20px 16px 8px; }
+.scroll-area { overflow-x: auto; padding: 0 16px 8px; display: flex; gap: 10px; scrollbar-width: none; }
+.scroll-area::-webkit-scrollbar { display: none; }
+
+/* EXERCISE MINI CARD */
+.ex-mini { flex: none; width: 140px; background: #fff; border-radius: 14px; border: 1px solid var(--gray-border); padding: 12px; cursor: pointer; transition: box-shadow .2s; }
+.ex-mini:active { box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+.ex-mini-img { width: 100%; height: 80px; border-radius: 8px; background: var(--blue-light); display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 8px; }
+.ex-mini-img svg { width: 100%; height: 100%; }
+.ex-mini-name { font-size: 13px; font-weight: 600; line-height: 1.3; }
+.ex-mini-detail { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+
+/* WORKOUT SCREEN */
+.workout-header { background: var(--blue); color: #fff; padding: 52px 20px 20px; }
+.workout-block-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,.2); border-radius: 20px; padding: 4px 12px; font-size: 12px; font-weight: 600; margin-bottom: 12px; }
+.workout-ex-name { font-size: 24px; font-weight: 700; line-height: 1.2; }
+.workout-ex-muscle { font-size: 13px; opacity: .8; margin-top: 4px; }
+.workout-progress-bar { height: 4px; background: rgba(255,255,255,.25); border-radius: 2px; margin-top: 16px; }
+.workout-progress-fill { height: 100%; background: #fff; border-radius: 2px; transition: width .4s ease; }
+.workout-counter { text-align: center; font-size: 12px; opacity: .8; margin-top: 6px; }
+.workout-img { margin: 0 16px 16px; border-radius: var(--radius); background: var(--blue-light); overflow: hidden; display: flex; align-items: center; justify-content: center; height: 200px; }
+.workout-img svg { width: 100%; height: 100%; }
+.timer-circle-wrap { display: flex; justify-content: center; padding: 8px 0 16px; }
+.timer-circle { position: relative; width: 140px; height: 140px; }
+.timer-circle svg { width: 140px; height: 140px; transform: rotate(-90deg); }
+.timer-track { fill: none; stroke: var(--gray-border); stroke-width: 8; }
+.timer-fill { fill: none; stroke: var(--blue); stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset .9s linear; }
+.timer-fill.urgent { stroke: var(--orange); }
+.timer-inner { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.timer-val { font-size: 36px; font-weight: 700; line-height: 1; }
+.timer-label { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.sets-row { display: flex; justify-content: center; gap: 8px; margin: 8px 0 16px; }
+.set-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--gray-border); transition: background .3s; }
+.set-dot.done { background: var(--blue); }
+.set-dot.current { background: var(--orange); }
+.workout-key { margin: 0 16px 12px; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 12px; padding: 12px 14px; font-size: 13px; color: #92400E; }
+.workout-key strong { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .4px; margin-bottom: 3px; color: var(--orange); }
+.workout-controls { display: flex; gap: 10px; padding: 0 16px 12px; }
+.workout-pain { margin: 0 16px 12px; }
+.pain-label { font-size: 13px; color: var(--text-muted); margin-bottom: 8px; }
+.pain-btns { display: flex; gap: 6px; }
+.pain-btn { flex: 1; padding: 8px 0; border-radius: 8px; border: 1.5px solid var(--gray-border); background: #fff; font-size: 13px; font-weight: 600; cursor: pointer; transition: all .15s; }
+.pain-btn.ok { border-color: var(--green); color: var(--green); background: var(--green-light); }
+.pain-btn.warn { border-color: var(--orange); color: var(--orange); background: var(--orange-light); }
+.pain-btn.stop { border-color: var(--red); color: var(--red); background: #FEF2F2; }
+
+/* COMPLETE OVERLAY */
+.complete-overlay { display: none; position: absolute; inset: 0; background: #fff; flex-direction: column; align-items: center; justify-content: center; padding: 40px 24px; text-align: center; z-index: 200; }
+.complete-overlay.show { display: flex; }
+.complete-emoji { font-size: 72px; margin-bottom: 20px; }
+.complete-title { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+.complete-sub { color: var(--text-muted); font-size: 16px; margin-bottom: 32px; line-height: 1.5; }
+.complete-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; margin-bottom: 32px; }
+.complete-stat { background: var(--blue-light); border-radius: 14px; padding: 16px; }
+.complete-stat-val { font-size: 24px; font-weight: 700; color: var(--blue); }
+.complete-stat-lbl { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+/* LIBRARY SCREEN */
+.lib-search { margin: 0 16px 12px; position: relative; }
+.lib-search input { width: 100%; padding: 12px 16px 12px 44px; border-radius: 12px; border: 1px solid var(--gray-border); background: var(--gray-light); font-size: 15px; outline: none; }
+.lib-search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+.lib-filter { display: flex; gap: 8px; padding: 0 16px 8px; overflow-x: auto; scrollbar-width: none; }
+.lib-filter::-webkit-scrollbar { display: none; }
+.filter-chip { flex: none; padding: 7px 14px; border-radius: 20px; border: 1.5px solid var(--gray-border); background: #fff; font-size: 13px; font-weight: 500; cursor: pointer; transition: all .15s; color: var(--text-muted); }
+.filter-chip.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+.ex-card { margin: 0 16px 10px; background: #fff; border-radius: var(--radius); border: 1px solid var(--gray-border); display: flex; gap: 12px; padding: 12px; cursor: pointer; transition: box-shadow .2s; }
+.ex-card:active { box-shadow: 0 2px 12px rgba(0,0,0,.1); }
+.ex-card-img { width: 80px; height: 70px; border-radius: 10px; background: var(--blue-light); flex: none; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.ex-card-img svg { width: 80px; height: 70px; }
+.ex-card-body { flex: 1; min-width: 0; }
+.ex-card-num { font-size: 11px; font-weight: 600; color: var(--blue); text-transform: uppercase; letter-spacing: .5px; }
+.ex-card-name { font-size: 15px; font-weight: 600; margin: 2px 0; }
+.ex-card-muscle { font-size: 12px; color: var(--text-muted); }
+.ex-card-badges { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.badge { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; background: var(--blue-light); color: var(--blue); }
+.badge-orange { background: var(--orange-light); color: var(--orange); }
+
+/* DETAIL MODAL */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 300; align-items: flex-end; max-width: 430px; left: 50%; transform: translateX(-50%); }
+.modal-overlay.show { display: flex; }
+.modal { background: #fff; border-radius: 20px 20px 0 0; padding: 24px; width: 100%; max-height: 85dvh; overflow-y: auto; }
+.modal-handle { width: 40px; height: 4px; background: var(--gray-border); border-radius: 2px; margin: 0 auto 20px; }
+.modal-img { width: 100%; height: 200px; border-radius: 14px; background: var(--blue-light); display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 16px; }
+.modal-img svg { width: 100%; height: 200px; }
+.modal-title { font-size: 22px; font-weight: 700; }
+.modal-muscle { color: var(--text-muted); font-size: 14px; margin-bottom: 16px; }
+.modal-row { display: flex; gap: 10px; margin-bottom: 16px; }
+.modal-info { flex: 1; background: var(--gray-light); border-radius: 12px; padding: 12px; text-align: center; }
+.modal-info-val { font-size: 18px; font-weight: 700; color: var(--blue); }
+.modal-info-lbl { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.modal-key-box { background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 12px; padding: 14px; font-size: 14px; color: #78350F; line-height: 1.6; }
+.modal-key-box h4 { font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: var(--orange); margin-bottom: 6px; }
+.modal-close { margin-top: 16px; }
+
+/* PROGRESS SCREEN */
+.progress-summary { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin: 0 16px 16px; }
+.prog-stat { background: #fff; border: 1px solid var(--gray-border); border-radius: 14px; padding: 14px 12px; text-align: center; }
+.prog-stat-val { font-size: 24px; font-weight: 700; color: var(--blue); }
+.prog-stat-lbl { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+.calendar-card { margin: 0 16px 12px; background: #fff; border: 1px solid var(--gray-border); border-radius: var(--radius); padding: 16px; }
+.calendar-title { font-size: 16px; font-weight: 600; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+.cal-nav { display: flex; gap: 8px; }
+.cal-nav button { background: none; border: none; cursor: pointer; color: var(--text-muted); font-size: 18px; padding: 4px; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-day-hdr { text-align: center; font-size: 11px; font-weight: 600; color: var(--text-muted); padding: 4px 0; }
+.cal-day { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: default; color: var(--text-muted); }
+.cal-day.today { background: var(--blue-light); color: var(--blue); font-weight: 700; }
+.cal-day.done { background: var(--blue); color: #fff; border-radius: 50%; }
+.cal-day.workout-day { border: 1.5px dashed var(--blue-mid); color: var(--blue); }
+.cal-day.other-month { opacity: .3; }
+.streak-card { margin: 0 16px 12px; background: linear-gradient(135deg, #F97316, #FBBF24); border-radius: var(--radius); padding: 16px; color: #fff; display: flex; align-items: center; gap: 14px; }
+.streak-icon { font-size: 40px; }
+.streak-val { font-size: 32px; font-weight: 700; }
+.streak-lbl { font-size: 13px; opacity: .9; }
+.history-item { margin: 0 16px 8px; background: #fff; border: 1px solid var(--gray-border); border-radius: 12px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
+.history-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); flex: none; }
+.history-date { font-size: 14px; font-weight: 500; }
+.history-time { font-size: 12px; color: var(--text-muted); margin-left: auto; }
+
+/* PAIN WARNING */
+.pain-warning { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); background: #fff; border-radius: 20px; padding: 28px 24px; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.25); z-index: 400; width: calc(100% - 48px); max-width: 380px; }
+.pain-warning.show { display: block; }
+.pain-warning h3 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+.pain-warning p { color: var(--text-muted); font-size: 14px; line-height: 1.6; margin-bottom: 20px; }
+
+/* UTILS */
+.mt8 { margin-top: 8px; }
+.mt16 { margin-top: 16px; }
+.px16 { padding: 0 16px; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ═══════════════════════════════ HOME ═══════════════════════════════ -->
+<div id="screen-home" class="screen active">
+  <div class="home-hero">
+    <div class="hero-greeting">Hola, Jesús 👋</div>
+    <div class="hero-title" id="hero-title">Rutina Lumbar</div>
+    <div class="hero-sub" id="hero-sub">20 min · Lun · Mié · Vie</div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-val" id="stat-streak">0</div>
+        <div class="hero-stat-lbl">Racha (días)</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-val" id="stat-total">0</div>
+        <div class="hero-stat-lbl">Sesiones totales</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-val" id="stat-week">0/3</div>
+        <div class="hero-stat-lbl">Esta semana</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="home-today-card" style="margin:16px 16px 0;">
+    <button class="btn btn-primary" id="btn-start-workout">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      Iniciar rutina guiada
+    </button>
+  </div>
+  <div id="home-done-card" class="card card-green hidden" style="margin:16px 16px 0;">
+    <div style="font-size:14px;font-weight:600;color:var(--green);">✓ Sesión de hoy completada</div>
+    <div style="font-size:13px;color:var(--text-muted);margin-top:4px;">Vuelve el <span id="next-day-text"></span></div>
+  </div>
+
+  <div class="section-title">Ejercicios de hoy</div>
+  <div class="scroll-area" id="home-ex-scroll"></div>
+
+  <div class="section-title">Bloques</div>
+  <div class="card card-orange" style="margin-bottom:8px;">
+    <div style="font-weight:600;font-size:14px;color:#C2410C;">Bloque 1 · Movilidad y Descompresión</div>
+    <div style="font-size:13px;color:var(--text-muted);margin-top:4px;">4 ejercicios · 7 min</div>
+  </div>
+  <div class="card" style="background:#F0FDF4;border-color:#BBF7D0;margin-bottom:8px;">
+    <div style="font-weight:600;font-size:14px;color:#15803D;">Bloque 2 · Activación Glúteo</div>
+    <div style="font-size:13px;color:var(--text-muted);margin-top:4px;">3 ejercicios · 6 min</div>
+  </div>
+  <div class="card" style="background:#F5F3FF;border-color:#DDD6FE;margin-bottom:16px;">
+    <div style="font-weight:600;font-size:14px;color:#6D28D9;">Bloque 3 · Core Lumbopélvico</div>
+    <div style="font-size:13px;color:var(--text-muted);margin-top:4px;">3 ejercicios · 7 min</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ WORKOUT ═══════════════════════════ -->
+<div id="screen-workout" class="screen">
+  <div class="workout-header">
+    <div class="workout-block-badge" id="wk-block-badge">Bloque 1</div>
+    <div class="workout-ex-name" id="wk-name">Cat-camel</div>
+    <div class="workout-ex-muscle" id="wk-muscle">Movilidad lumbar</div>
+    <div class="workout-progress-bar">
+      <div class="workout-progress-fill" id="wk-progress" style="width:10%"></div>
+    </div>
+    <div class="workout-counter" id="wk-counter">Ejercicio 1 de 10</div>
+  </div>
+
+  <div class="workout-img" id="wk-img"></div>
+
+  <div class="timer-circle-wrap" id="wk-timer-wrap">
+    <div class="timer-circle">
+      <svg viewBox="0 0 140 140">
+        <circle class="timer-track" cx="70" cy="70" r="58"/>
+        <circle class="timer-fill" id="timer-arc" cx="70" cy="70" r="58" stroke-dasharray="364.4" stroke-dashoffset="0"/>
+      </svg>
+      <div class="timer-inner">
+        <div class="timer-val" id="timer-val">0:40</div>
+        <div class="timer-label" id="timer-label">seg restantes</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="wk-reps-display" class="hidden" style="text-align:center;padding:20px 0;">
+    <div style="font-size:48px;font-weight:800;color:var(--blue);" id="wk-reps-num">12</div>
+    <div style="font-size:16px;color:var(--text-muted);margin-top:4px;" id="wk-reps-unit">repeticiones</div>
+  </div>
+
+  <div class="sets-row" id="wk-sets-dots"></div>
+
+  <div class="workout-key" id="wk-key">
+    <strong>Clave</strong>
+    A cuatro patas. Lento y fluido.
+  </div>
+
+  <div class="workout-pain">
+    <div class="pain-label">Nivel de dolor actual:</div>
+    <div class="pain-btns">
+      <button class="pain-btn ok" onclick="logPain(0)">Sin dolor</button>
+      <button class="pain-btn warn" onclick="logPain(2)">1–2/10</button>
+      <button class="pain-btn stop" onclick="logPain(3)">≥ 3/10</button>
+    </div>
+  </div>
+
+  <div class="workout-controls">
+    <button class="btn btn-ghost btn-icon" id="btn-wk-back" onclick="workoutBack()">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    </button>
+    <button class="btn btn-primary" id="btn-wk-action" onclick="workoutAction()" style="flex:1;">Pausar</button>
+    <button class="btn btn-secondary btn-icon" id="btn-wk-next" onclick="workoutNext()">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+
+  <div style="padding:0 16px 8px;">
+    <button class="btn btn-danger" onclick="stopWorkout()">Terminar sesión</button>
+  </div>
+
+  <div class="complete-overlay" id="complete-overlay">
+    <div class="complete-emoji">🎉</div>
+    <div class="complete-title">¡Sesión completada!</div>
+    <div class="complete-sub">Excelente trabajo, Jesús.<br>Tu espalda te lo agradece.</div>
+    <div class="complete-stats">
+      <div class="complete-stat">
+        <div class="complete-stat-val">~20</div>
+        <div class="complete-stat-lbl">minutos</div>
+      </div>
+      <div class="complete-stat">
+        <div class="complete-stat-val">10</div>
+        <div class="complete-stat-lbl">ejercicios</div>
+      </div>
+      <div class="complete-stat">
+        <div class="complete-stat-val" id="complete-streak">1</div>
+        <div class="complete-stat-lbl">días de racha</div>
+      </div>
+      <div class="complete-stat">
+        <div class="complete-stat-val" id="complete-total">1</div>
+        <div class="complete-stat-lbl">sesiones totales</div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="finishWorkout()">Volver al inicio</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ LIBRARY ══════════════════════════ -->
+<div id="screen-library" class="screen">
+  <div class="header">
+    <h1>Ejercicios</h1>
+    <p>Tu rutina completa de protección lumbar</p>
+  </div>
+  <div class="lib-search">
+    <svg class="lib-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="search" id="lib-search-input" placeholder="Buscar ejercicio…" oninput="filterLibrary()">
+  </div>
+  <div class="lib-filter">
+    <button class="filter-chip active" data-filter="all" onclick="setFilter(this,'all')">Todos</button>
+    <button class="filter-chip" data-filter="1" onclick="setFilter(this,'1')">Movilidad</button>
+    <button class="filter-chip" data-filter="2" onclick="setFilter(this,'2')">Glúteo</button>
+    <button class="filter-chip" data-filter="3" onclick="setFilter(this,'3')">Core</button>
+  </div>
+  <div id="lib-list"></div>
+</div>
+
+<!-- ═══════════════════════════════ PROGRESS ══════════════════════════ -->
+<div id="screen-progress" class="screen">
+  <div class="header">
+    <h1>Progreso</h1>
+    <p>Lun · Mié · Vie — 3 días por semana</p>
+  </div>
+
+  <div class="progress-summary">
+    <div class="prog-stat">
+      <div class="prog-stat-val" id="prog-streak">0</div>
+      <div class="prog-stat-lbl">Racha</div>
+    </div>
+    <div class="prog-stat">
+      <div class="prog-stat-val" id="prog-total">0</div>
+      <div class="prog-stat-lbl">Sesiones</div>
+    </div>
+    <div class="prog-stat">
+      <div class="prog-stat-val" id="prog-week">0/3</div>
+      <div class="prog-stat-lbl">Esta sem.</div>
+    </div>
+  </div>
+
+  <div class="streak-card">
+    <div class="streak-icon">🔥</div>
+    <div>
+      <div class="streak-val" id="streak-big">0 días</div>
+      <div class="streak-lbl">Racha actual</div>
+    </div>
+  </div>
+
+  <div class="calendar-card">
+    <div class="calendar-title">
+      <span id="cal-month-label">Mayo 2026</span>
+      <div class="cal-nav">
+        <button onclick="calPrev()">‹</button>
+        <button onclick="calNext()">›</button>
+      </div>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+  </div>
+
+  <div class="section-title">Historial reciente</div>
+  <div id="history-list"></div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-screen="home" onclick="showScreen('home',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    Inicio
+  </button>
+  <button class="nav-btn" data-screen="workout" onclick="startWorkoutFromNav()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/></svg>
+    Rutina
+  </button>
+  <button class="nav-btn" data-screen="library" onclick="showScreen('library',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+    Ejercicios
+  </button>
+  <button class="nav-btn" data-screen="progress" onclick="showScreen('progress',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    Progreso
+  </button>
+</nav>
+
+<!-- EXERCISE DETAIL MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal-content">
+    <div class="modal-handle"></div>
+    <div class="modal-img" id="modal-img"></div>
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-muscle" id="modal-muscle"></div>
+    <div class="modal-row" id="modal-row"></div>
+    <div class="modal-key-box" id="modal-key"></div>
+    <button class="btn btn-primary modal-close" onclick="closeModal()">Cerrar</button>
+  </div>
+</div>
+
+<!-- PAIN WARNING MODAL -->
+<div class="pain-warning" id="pain-warning">
+  <div style="font-size:40px;margin-bottom:8px;">⚠️</div>
+  <h3>Dolor elevado</h3>
+  <p>Tu nivel de dolor supera 2/10. Pausa este ejercicio y descansa. Si persiste, consulta a tu fisioterapeuta.</p>
+  <button class="btn btn-danger" onclick="document.getElementById('pain-warning').classList.remove('show');pauseTimer();">Pausar ejercicio</button>
+  <div style="margin-top:10px;">
+    <button class="btn btn-ghost" style="padding:10px;" onclick="document.getElementById('pain-warning').classList.remove('show')">Continuar igualmente</button>
+  </div>
+</div>
+
+<script>
+// ──────────────────────────────────────────────────────────────────────
+//  EXERCISE IMAGES
+// ──────────────────────────────────────────────────────────────────────
+const IMG = {
+  catcamel:    'img/01-cat-camel.jpeg',
+  psoas:       'img/02-psoas.jpeg',
+  hip90:       'img/03-hip90.jpeg',
+  deadhang:    'img/04-barra.jpeg',
+  clamshell:   'img/05-clamshell.jpeg',
+  glutebridge: 'img/06-glute-bridge.jpeg',
+  monsterwalk: 'img/07-monster-walk.jpeg',
+  plank:       'img/08-plancha.jpeg',
+  deadbug:     'img/09-dead-bug.jpeg',
+  birddog:     'img/10-bird-dog.jpeg'
+};
+function imgTag(key, h) {
+  return `<img src="${IMG[key]}" style="width:100%;height:${h||'100%'};object-fit:contain;border-radius:8px;">`;
+}
+
+// ──────────────────────────────────────────────────────────────────────
+//  SVG FALLBACKS (shown if image missing)
+// ──────────────────────────────────────────────────────────────────────
+const SVG = {
+  // 1 Cat-camel
+  catcamel: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg">
+    <rect width="200" height="140" fill="#EFF6FF" rx="10"/>
+    <line x1="20" y1="108" x2="180" y2="108" stroke="#CBD5E1" stroke-width="2"/>
+    <line x1="38" y1="108" x2="50" y2="80" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+    <line x1="38" y1="108" x2="26" y2="80" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+    <line x1="162" y1="108" x2="150" y2="80" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+    <line x1="162" y1="108" x2="174" y2="80" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+    <path d="M50 80 Q80 38 150 80" stroke="#2563EB" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <circle cx="30" cy="68" r="14" fill="none" stroke="#2563EB" stroke-width="4"/>
+    <line x1="30" y1="82" x2="50" y2="80" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+    <text x="100" y="130" text-anchor="middle" font-size="11" fill="#64748B" font-family="sans-serif">Posición gato</text>
+  </svg>`,
+
+  // 2 Psoas stretch
+  psoas: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg">
+    <rect width="200" height="140" fill="#EFF6FF" rx="10"/>
+    <line x1="20" y1="115" x2="180" y2="115" stroke="#CBD5E1" stroke-width="2"/>
+    <circle cx="100" cy="30" r="14" fill="none" stroke="#2563EB" stroke-width="4"/>
+    <line x1="100" y1="44" x2="100" y2="75" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+    <line x1="100" y1="55" x2="80" y2="70" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+    <line x1="100" y1="55" x2="120" y2="70" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+    <line x1="100" y1="75" x2="130" y2="100" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="130" cy="104" r="5" fill="#2563EB"/>
+    <line x1="130" y1="104" x2="160" y2="115" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+    <line x1="100" y1="75" x2="80" y2="115" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="80" cy="115" r="5" fill="#F97316"/>
+    <text x="100" y="133" text-anchor="middle" font-size="11" fill="#64748B" font-family="sans-serif">Zancada baja</text>
+  </svg>`,
+
+  // 3 90/90 hip stretch
+  hip90: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg">
+    <rect width="200" height="140" fill="#EFF6FF" rx="10"/>
+    <line x1="20" y1="115" x2="180" y2="115" stroke="#CBD5E1" stroke-width="2"/>
+    <circle cx="100" cy="35" r="14" fill="none" stroke="#2563EB" stroke-width="4"/>
+    <line x1="100" y1="49" x2="100" y2="85" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+    <line x1="100" y1="60" x2="80" y2="80" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+    <line x1="100" y1="60" x2="120" y2="80" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+    <line x1="100" y1="85" x2="68" y2="100" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+    <line x1="68" y1="100" x2="50" y2="115" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+    <line x1="100" y1="85" x2="132" y2="100" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+    <line x1="132" y1="100" x2="165" y2="100" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+    <text x="100" y="133" text-anchor="middle" font-size="11" fill="#64748B" font-family="sans-serif">90/90 cadera</text>
+  </svg>`,
+
+  // 4 Dead hang
+  deadhang: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg">
+    <rect width="200" height="140" fill="#EFF6FF" rx="10"/>
+    <rect x="20" y="12" width="160" height="10" rx="5" fill="#94A3B8"/>
+    <line x1="85" y1="22" x2="85" y2="42" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+    <line x1="115" y1="22" x2="115" y2="42" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="100" cy="54" r="14" fill="none" stroke="#2563EB" stroke-width="4"/>
+    <line x1="85" y1="42" x2="94" y2="54" stroke="#2563EB" stroke-width="3"/>
+    <line x1="115" y1="42" x2="106" y2="54" stroke="#2563EB" stroke-width="3"/>
+    <line x1="100" y1="68" x2="100" y2="100" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+    <line x1="100" y1="80" x2="80" y2="95" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+    <line x1="100" y1="80" x2="120" y2="95" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+    <line x1="100" y1="100" x2="88" y2="125" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+    <line x1="100" y1="100" x2="112" y2="125" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+    <text x="100" y="138" text-anchor="middle" font-size="11" fill="#64748B" font-family="sans-serif">Cuelgue en barra</text>
+  </svg>`,
+
+  // 5 Clamshell
+  clamshell: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg">
+    <rect width="200" height="140" fill="#EFF6FF" rx="10"/>
+    <line x1="20" y1="115" x2="180" y2="115" stroke="#CBD5E1" stroke-width="2"/>
+    <circle cx="40" cy="62" r="14" fill="none" stroke="#2563EB" stroke-width="4"/>
+    <line x1="40" y1="76" x2="80" y2="80" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+    <line x1="70" y1="78" x2="55" y2="58" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+    <line x1="80" y1="80" x2="120" y2="95" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+    <line x1="120" y1="95" x2="155" y2="115" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+    <line x1="80" y1="80" x2="110" y2="60" stroke="#F97316" stroke-width="5" stroke-linecap="round"/>
+    <line x1="110" y1="60" x2="150" y2="55" stroke="#F97316" stroke-width="5" stroke-linecap="round"/>
+    <path d="M118 80 Q135 68 148 58" stroke="#F97316" stroke-width="2" fill="none" stroke-dasharray="4 3"/>
+    <rect x="106" y="86" width="50" height="6" rx="3" fill="#F97316" opacity=".4"/>
+    <text x="100" y="133" text-anchor="middle" font-size="11" fill="#64748B" font-family="sans-serif">Clamshell con banda</text>
+  </svg>`,
+
+  // 6 Glute bridge
+  glutebridge: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg">
+    <rect width="200" height="140" fill="#EFF6FF" rx="10"/>
+    <line x1="20" y1="115" x2="180" y2="115" stroke="#CBD5E1" stroke-width="2"/>
+    <circle cx="35" cy="68" r="14" fill="none" stroke="#2563EB" stroke-width="4"/>
+    <line x1="35" y1="82" x2="70" y2="88" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+    <line x1="55" y1="86" x2="40" y2="100" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+    <line x1="70" y1="88" x2="110" y2="60" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+    <line x1="110" y1="60" x2="140" y2="90" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+    <line x1="140" y1="90" x2="155" y2="115" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+    <line x1="70" y1="88" x2="50" y2="115" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+    <line x1="110" y1="60" x2="118" y2="50" stroke="#F97316" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 3"/>
+    <text x="100" y="133" text-anchor="middle" font-size="11" fill="#64748B" font-family="sans-serif">Puente de glúteos</text>
+  </svg>`,
+
+  // 7 Monster walk
+  monsterwalk: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg">
+    <rect width="200" height="140" fill="#EFF6FF" rx="10"/>
+    <line x1="20" y1="120" x2="180" y2="120" stroke="#CBD5E1" stroke-width="2"/>
+    <circle cx="100" cy="28" r="14" fill="none" stroke="#2563EB" stroke-width="4"/>
+    <line x1="100" y1="42" x2="100" y2="78" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+    <line x1="100" y1="52" x2="78" y2="68" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+    <line x1="100" y1="52" x2="122" y2="68" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+    <line x1="100" y1="78" x2="72" y2="100" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+    <line x1="72" y1="100" x2="58" y2="120" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+    <line x1="100" y1="78" x2="130" y2="98" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+    <line x1="130" y1="98" x2="145" y2="120" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+    <path d="M58 112 Q100 108 145 112" stroke="#F97316" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M145 120 L165 110" stroke="#2563EB" stroke-width="3" stroke-dasharray="5 3" stroke-linecap="round"/>
+    <text x="100" y="138" text-anchor="middle" font-size="11" fill="#64748B" font-family="sans-serif">Monster walk lateral</text>
+  </svg>`,
+
+  // 8 Plank
+  plank: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg">
+    <rect width="200" height="140" fill="#EFF6FF" rx="10"/>
+    <line x1="20" y1="110" x2="180" y2="110" stroke="#CBD5E1" stroke-width="2"/>
+    <circle cx="30" cy="64" r="14" fill="none" stroke="#2563EB" stroke-width="4"/>
+    <line x1="30" y1="78" x2="60" y2="82" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+    <line x1="60" y1="82" x2="165" y2="78" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+    <line x1="50" y1="82" x2="50" y2="110" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="50" cy="110" r="5" fill="#2563EB"/>
+    <line x1="70" y1="81" x2="70" y2="110" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="70" cy="110" r="5" fill="#2563EB"/>
+    <line x1="145" y1="78" x2="140" y2="110" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="140" cy="110" r="5" fill="#2563EB"/>
+    <line x1="165" y1="78" x2="160" y2="110" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="160" cy="110" r="5" fill="#2563EB"/>
+    <text x="100" y="130" text-anchor="middle" font-size="11" fill="#64748B" font-family="sans-serif">Plancha frontal</text>
+  </svg>`,
+
+  // 9 Dead bug
+  deadbug: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg">
+    <rect width="200" height="140" fill="#EFF6FF" rx="10"/>
+    <line x1="20" y1="112" x2="180" y2="112" stroke="#CBD5E1" stroke-width="2"/>
+    <circle cx="100" cy="70" r="14" fill="none" stroke="#2563EB" stroke-width="4"/>
+    <line x1="100" y1="84" x2="100" y2="100" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+    <line x1="60" y1="75" x2="100" y2="84" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+    <line x1="35" y1="55" x2="60" y2="75" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+    <line x1="140" y1="75" x2="100" y2="84" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+    <line x1="165" y1="95" x2="140" y2="75" stroke="#F97316" stroke-width="4" stroke-linecap="round"/>
+    <line x1="80" y1="100" x2="100" y2="100" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+    <line x1="55" y1="112" x2="80" y2="100" stroke="#F97316" stroke-width="4" stroke-linecap="round"/>
+    <line x1="120" y1="100" x2="100" y2="100" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+    <line x1="145" y1="90" x2="120" y2="100" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+    <text x="100" y="130" text-anchor="middle" font-size="11" fill="#64748B" font-family="sans-serif">Dead bug</text>
+  </svg>`,
+
+  // 10 Bird dog
+  birddog: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg">
+    <rect width="200" height="140" fill="#EFF6FF" rx="10"/>
+    <line x1="20" y1="110" x2="180" y2="110" stroke="#CBD5E1" stroke-width="2"/>
+    <line x1="40" y1="110" x2="55" y2="78" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+    <line x1="130" y1="110" x2="145" y2="78" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+    <path d="M55 78 Q100 68 145 78" stroke="#2563EB" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <circle cx="48" cy="65" r="13" fill="none" stroke="#2563EB" stroke-width="4"/>
+    <line x1="48" y1="78" x2="55" y2="78" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+    <line x1="55" y1="78" x2="20" y2="80" stroke="#F97316" stroke-width="4" stroke-linecap="round"/>
+    <line x1="145" y1="78" x2="180" y2="76" stroke="#F97316" stroke-width="4" stroke-linecap="round"/>
+    <text x="100" y="130" text-anchor="middle" font-size="11" fill="#64748B" font-family="sans-serif">Bird dog</text>
+  </svg>`
+};
+
+// ──────────────────────────────────────────────────────────────────────
+//  EXERCISE DATA
+// ──────────────────────────────────────────────────────────────────────
+const EXERCISES = [
+  { id:1,  name:"Cat-camel",              muscle:"Movilidad lumbar segmentaria",   block:1, blockName:"Movilidad y Descompresión", sets:2,  reps:"8 ciclos",   isTime:false, duration:60,  key:"A cuatro patas. Lento y fluido. Sin forzar.", svg:"catcamel" },
+  { id:2,  name:"Stretch psoas",          muscle:"Psoas bilateral",                block:1, blockName:"Movilidad y Descompresión", sets:2,  reps:"40 seg",     isTime:true,  duration:40,  key:"Rodilla trasera en suelo. Activar glúteo trasero.", svg:"psoas" },
+  { id:3,  name:"90/90 hip stretch",      muscle:"Rotadores de cadera",            block:1, blockName:"Movilidad y Descompresión", sets:2,  reps:"40 seg",     isTime:true,  duration:40,  key:"Espalda erguida. Cambiar de lado.", svg:"hip90" },
+  { id:4,  name:"Cuelgue en barra fija",  muscle:"Descompresión vertebral",        block:1, blockName:"Movilidad y Descompresión", sets:3,  reps:"20 seg",     isTime:true,  duration:20,  key:"Peso propio. Respiración lenta. Alivio inmediato.", svg:"deadhang" },
+  { id:5,  name:"Clam shell con banda",   muscle:"Glúteo medio derecho",           block:2, blockName:"Activación Glúteo Derecho", sets:3,  reps:"15 reps",    isTime:false, duration:60,  key:"Banda en rodillas. Pelvis fija. Lento.", svg:"clamshell" },
+  { id:6,  name:"Puente de glúteos",      muscle:"Glúteo mayor + lumbares",        block:2, blockName:"Activación Glúteo Derecho", sets:3,  reps:"12 reps",    isTime:false, duration:60,  key:"Pausa 2 seg arriba. Activar abdomen.", svg:"glutebridge" },
+  { id:7,  name:"Monster walk lateral",   muscle:"Glúteo medio bilateral",         block:2, blockName:"Activación Glúteo Derecho", sets:2,  reps:"10 pasos",   isTime:false, duration:60,  key:"Banda en tobillos. Rodillas semiflexionadas.", svg:"monsterwalk" },
+  { id:8,  name:"Plancha frontal",        muscle:"Core profundo / antiflexión",    block:3, blockName:"Core Lumbopélvico",         sets:3,  reps:"45 seg",     isTime:true,  duration:45,  key:"Respirar. No retener el aire. Sin dolor.", svg:"plank" },
+  { id:9,  name:"Dead bug",               muscle:"Control motor lumbopélvico",     block:3, blockName:"Core Lumbopélvico",         sets:3,  reps:"8 c/lado",   isTime:false, duration:70,  key:"Espalda pegada al suelo todo el tiempo.", svg:"deadbug" },
+  { id:10, name:"Bird dog",               muscle:"Estabilización + anti-rotación", block:3, blockName:"Core Lumbopélvico",         sets:2,  reps:"10 c/lado",  isTime:false, duration:70,  key:"Cuadrupedia. Pelvis quieta. Muy lento.", svg:"birddog" }
+];
+
+const DAYS_ES = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const MONTHS_ES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+// ──────────────────────────────────────────────────────────────────────
+//  STORAGE
+// ──────────────────────────────────────────────────────────────────────
+function getDates() { return JSON.parse(localStorage.getItem('lumbar_dates')||'[]'); }
+function saveDate(d) {
+  const dates = getDates();
+  if (!dates.includes(d)) { dates.push(d); localStorage.setItem('lumbar_dates', JSON.stringify(dates)); }
+}
+function todayStr() { return new Date().toISOString().split('T')[0]; }
+function isTodayDone() { return getDates().includes(todayStr()); }
+
+function getStreak() {
+  const dates = getDates().sort();
+  if (!dates.length) return 0;
+  let streak = 0;
+  const today = new Date(); today.setHours(0,0,0,0);
+  let check = new Date(today);
+  while (true) {
+    const s = check.toISOString().split('T')[0];
+    if (dates.includes(s)) { streak++; check.setDate(check.getDate()-1); }
+    else break;
+  }
+  return streak;
+}
+
+function getWeekCount() {
+  const dates = getDates();
+  const today = new Date(); today.setHours(0,0,0,0);
+  const mon = new Date(today); mon.setDate(today.getDate() - ((today.getDay()+6)%7));
+  const sun = new Date(mon); sun.setDate(mon.getDate()+6);
+  return dates.filter(d => { const dd = new Date(d); return dd >= mon && dd <= sun; }).length;
+}
+
+function getNextDay() {
+  const wds = [1,3,5];
+  const today = new Date().getDay();
+  for (let i = 1; i <= 7; i++) {
+    const next = (today + i) % 7;
+    if (wds.includes(next)) return DAYS_ES[next];
+  }
+  return 'próximo día';
+}
+
+// ──────────────────────────────────────────────────────────────────────
+//  NAVIGATION
+// ──────────────────────────────────────────────────────────────────────
+function showScreen(name, btn) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  if (btn) btn.classList.add('active');
+  else {
+    const nb = document.querySelector(`.nav-btn[data-screen="${name}"]`);
+    if (nb) nb.classList.add('active');
+  }
+  if (name === 'home') renderHome();
+  if (name === 'library') renderLibrary();
+  if (name === 'progress') renderProgress();
+}
+
+// ──────────────────────────────────────────────────────────────────────
+//  HOME
+// ──────────────────────────────────────────────────────────────────────
+function renderHome() {
+  const streak = getStreak(), total = getDates().length, week = getWeekCount();
+  document.getElementById('stat-streak').textContent = streak;
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-week').textContent = week+'/3';
+  const done = isTodayDone();
+  document.getElementById('home-today-card').classList.toggle('hidden', done);
+  document.getElementById('home-done-card').classList.toggle('hidden', !done);
+  if (done) document.getElementById('next-day-text').textContent = getNextDay();
+
+  const scroll = document.getElementById('home-ex-scroll');
+  scroll.innerHTML = EXERCISES.map(ex => `
+    <div class="ex-mini" onclick="openModal(${ex.id})">
+      <div class="ex-mini-img"><img src="${IMG[ex.svg]}" style="width:100%;height:100%;object-fit:contain;border-radius:8px;" onerror="this.outerHTML=\`${SVG[ex.svg].replace(/`/g,"'")}\`"></div>
+      <div class="ex-mini-name">${ex.name}</div>
+      <div class="ex-mini-detail">${ex.sets}×${ex.reps}</div>
+    </div>`).join('');
+}
+
+document.getElementById('btn-start-workout').onclick = () => startWorkout();
+
+// ──────────────────────────────────────────────────────────────────────
+//  WORKOUT STATE
+// ──────────────────────────────────────────────────────────────────────
+let wk = {
+  exIdx: 0,
+  setIdx: 0,
+  timerSec: 0,
+  timerTotal: 0,
+  interval: null,
+  paused: false,
+  started: false
+};
+
+function startWorkoutFromNav() {
+  if (!wk.started) startWorkout();
+  else showScreen('workout');
+}
+
+function startWorkout() {
+  wk = { exIdx:0, setIdx:0, timerSec:0, timerTotal:0, interval:null, paused:false, started:true };
+  showScreen('workout');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector('.nav-btn[data-screen="workout"]').classList.add('active');
+  document.getElementById('complete-overlay').classList.remove('show');
+  renderWorkoutExercise();
+}
+
+function renderWorkoutExercise() {
+  const ex = EXERCISES[wk.exIdx];
+  const blockColors = { 1:'#F97316', 2:'#16A34A', 3:'#6D28D9' };
+
+  document.getElementById('wk-block-badge').textContent = `Bloque ${ex.block} · ${ex.blockName}`;
+  document.getElementById('wk-name').textContent = ex.name;
+  document.getElementById('wk-muscle').textContent = ex.muscle;
+  const wkImgEl = document.getElementById('wk-img');
+  wkImgEl.innerHTML = `<img src="${IMG[ex.svg]}" style="width:100%;height:200px;object-fit:contain;" onerror="this.outerHTML='${SVG[ex.svg].replace(/'/g,"\\'").replace(/\n/g,' ')}'">`;
+  document.getElementById('wk-key').innerHTML = `<strong>Clave</strong>${ex.key}`;
+
+  const pct = ((wk.exIdx) / EXERCISES.length) * 100;
+  document.getElementById('wk-progress').style.width = pct + '%';
+  document.getElementById('wk-counter').textContent = `Ejercicio ${wk.exIdx+1} de ${EXERCISES.length}`;
+
+  // Sets dots
+  const dots = document.getElementById('wk-sets-dots');
+  dots.innerHTML = Array.from({length: ex.sets}, (_,i) => {
+    let cls = 'set-dot';
+    if (i < wk.setIdx) cls += ' done';
+    else if (i === wk.setIdx) cls += ' current';
+    return `<div class="${cls}"></div>`;
+  }).join('');
+
+  // Timer vs reps
+  const timerWrap = document.getElementById('wk-timer-wrap');
+  const repsDisplay = document.getElementById('wk-reps-display');
+
+  if (ex.isTime) {
+    timerWrap.classList.remove('hidden');
+    repsDisplay.classList.add('hidden');
+    startTimer(ex.duration);
+  } else {
+    timerWrap.classList.add('hidden');
+    repsDisplay.classList.remove('hidden');
+    document.getElementById('wk-reps-num').textContent = ex.reps.replace(/[^0-9\/]/g,'');
+    document.getElementById('wk-reps-unit').textContent = ex.reps;
+    document.getElementById('btn-wk-action').textContent = 'Serie completada';
+    wk.paused = true;
+  }
+}
+
+const CIRCUM = 2 * Math.PI * 58;
+
+function startTimer(sec) {
+  clearInterval(wk.interval);
+  wk.timerSec = sec;
+  wk.timerTotal = sec;
+  wk.paused = false;
+  document.getElementById('btn-wk-action').textContent = 'Pausar';
+  updateTimerUI();
+  wk.interval = setInterval(() => {
+    if (wk.paused) return;
+    wk.timerSec--;
+    updateTimerUI();
+    if (wk.timerSec <= 0) { clearInterval(wk.interval); onTimerEnd(); }
+  }, 1000);
+}
+
+function updateTimerUI() {
+  const s = wk.timerSec;
+  const m = Math.floor(s / 60);
+  const ss = s % 60;
+  document.getElementById('timer-val').textContent = m > 0 ? `${m}:${String(ss).padStart(2,'0')}` : s;
+  document.getElementById('timer-label').textContent = s <= 0 ? '¡Tiempo!' : (m > 0 ? 'restante' : 'seg restantes');
+  const offset = CIRCUM * (1 - wk.timerSec / wk.timerTotal);
+  document.getElementById('timer-arc').style.strokeDashoffset = offset;
+  document.getElementById('timer-arc').classList.toggle('urgent', s <= 5 && s > 0);
+}
+
+function onTimerEnd() {
+  const ex = EXERCISES[wk.exIdx];
+  document.getElementById('btn-wk-action').textContent = 'Siguiente serie';
+  wk.paused = true;
+  if (wk.setIdx + 1 >= ex.sets) {
+    document.getElementById('btn-wk-action').textContent = 'Siguiente ejercicio';
+  }
+}
+
+function workoutAction() {
+  const ex = EXERCISES[wk.exIdx];
+  if (ex.isTime && !wk.paused) {
+    pauseTimer();
+  } else {
+    advanceSet();
+  }
+}
+
+function pauseTimer() {
+  wk.paused = !wk.paused;
+  document.getElementById('btn-wk-action').textContent = wk.paused ? 'Reanudar' : 'Pausar';
+}
+
+function advanceSet() {
+  const ex = EXERCISES[wk.exIdx];
+  if (wk.setIdx + 1 < ex.sets) {
+    wk.setIdx++;
+    renderWorkoutExercise();
+  } else {
+    workoutNext();
+  }
+}
+
+function workoutNext() {
+  clearInterval(wk.interval);
+  if (wk.exIdx + 1 < EXERCISES.length) {
+    wk.exIdx++;
+    wk.setIdx = 0;
+    renderWorkoutExercise();
+  } else {
+    completeWorkout();
+  }
+}
+
+function workoutBack() {
+  clearInterval(wk.interval);
+  if (wk.setIdx > 0) { wk.setIdx = 0; renderWorkoutExercise(); return; }
+  if (wk.exIdx > 0) { wk.exIdx--; wk.setIdx = 0; renderWorkoutExercise(); }
+}
+
+function stopWorkout() {
+  if (confirm('¿Terminar la sesión ahora?')) {
+    clearInterval(wk.interval);
+    wk.started = false;
+    showScreen('home');
+  }
+}
+
+function completeWorkout() {
+  clearInterval(wk.interval);
+  saveDate(todayStr());
+  wk.started = false;
+  const streak = getStreak();
+  const total = getDates().length;
+  document.getElementById('complete-streak').textContent = streak;
+  document.getElementById('complete-total').textContent = total;
+  document.getElementById('complete-overlay').classList.add('show');
+}
+
+function finishWorkout() {
+  document.getElementById('complete-overlay').classList.remove('show');
+  showScreen('home');
+}
+
+function logPain(level) {
+  if (level >= 3) {
+    document.getElementById('pain-warning').classList.add('show');
+    wk.paused = true;
+    document.getElementById('btn-wk-action').textContent = 'Reanudar';
+  }
+}
+
+// ──────────────────────────────────────────────────────────────────────
+//  LIBRARY
+// ──────────────────────────────────────────────────────────────────────
+let libFilter = 'all';
+
+function renderLibrary(query) {
+  const q = (query || '').toLowerCase();
+  const list = document.getElementById('lib-list');
+  const filtered = EXERCISES.filter(ex => {
+    const matchQ = !q || ex.name.toLowerCase().includes(q) || ex.muscle.toLowerCase().includes(q);
+    const matchF = libFilter === 'all' || String(ex.block) === libFilter;
+    return matchQ && matchF;
+  });
+  list.innerHTML = filtered.map(ex => `
+    <div class="ex-card" onclick="openModal(${ex.id})">
+      <div class="ex-card-img"><img src="${IMG[ex.svg]}" style="width:80px;height:70px;object-fit:contain;border-radius:8px;"></div>
+      <div class="ex-card-body">
+        <div class="ex-card-num">Bloque ${ex.block} · Ejercicio ${ex.id}</div>
+        <div class="ex-card-name">${ex.name}</div>
+        <div class="ex-card-muscle">${ex.muscle}</div>
+        <div class="ex-card-badges">
+          <span class="badge">${ex.sets} series</span>
+          <span class="badge badge-orange">${ex.reps}</span>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function filterLibrary() {
+  renderLibrary(document.getElementById('lib-search-input').value);
+}
+
+function setFilter(btn, val) {
+  libFilter = val;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  filterLibrary();
+}
+
+// ──────────────────────────────────────────────────────────────────────
+//  MODAL
+// ──────────────────────────────────────────────────────────────────────
+function openModal(id) {
+  const ex = EXERCISES.find(e => e.id === id);
+  document.getElementById('modal-img').innerHTML = `<img src="${IMG[ex.svg]}" style="width:100%;height:200px;object-fit:contain;">`;
+  document.getElementById('modal-title').textContent = ex.name;
+  document.getElementById('modal-muscle').textContent = ex.muscle + ' · Bloque ' + ex.block;
+  document.getElementById('modal-row').innerHTML = `
+    <div class="modal-info"><div class="modal-info-val">${ex.sets}</div><div class="modal-info-lbl">Series</div></div>
+    <div class="modal-info"><div class="modal-info-val">${ex.reps}</div><div class="modal-info-lbl">Reps / Tiempo</div></div>
+    <div class="modal-info"><div class="modal-info-val">${ex.duration}s</div><div class="modal-info-lbl">Duración aprox.</div></div>`;
+  document.getElementById('modal-key').innerHTML = `<h4>Clave de ejecución</h4>${ex.key}`;
+  document.getElementById('modal-overlay').classList.add('show');
+}
+
+function closeModal(e) {
+  if (!e || e.target === document.getElementById('modal-overlay')) {
+    document.getElementById('modal-overlay').classList.remove('show');
+  }
+}
+
+// ──────────────────────────────────────────────────────────────────────
+//  PROGRESS & CALENDAR
+// ──────────────────────────────────────────────────────────────────────
+let calYear, calMonth;
+
+function renderProgress() {
+  const streak = getStreak(), total = getDates().length, week = getWeekCount();
+  document.getElementById('prog-streak').textContent = streak;
+  document.getElementById('prog-total').textContent = total;
+  document.getElementById('prog-week').textContent = week+'/3';
+  document.getElementById('streak-big').textContent = streak + (streak===1?' día':' días');
+
+  if (!calYear) { const now = new Date(); calYear = now.getFullYear(); calMonth = now.getMonth(); }
+  renderCalendar();
+
+  const dates = getDates().sort().reverse().slice(0, 8);
+  const hist = document.getElementById('history-list');
+  if (!dates.length) {
+    hist.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:20px;font-size:14px;">Aún no hay sesiones registradas</div>';
+    return;
+  }
+  hist.innerHTML = dates.map(d => {
+    const dd = new Date(d+'T12:00:00');
+    return `<div class="history-item">
+      <div class="history-dot"></div>
+      <div class="history-date">${dd.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})}</div>
+      <div class="history-time">✓</div>
+    </div>`;
+  }).join('');
+}
+
+function renderCalendar() {
+  document.getElementById('cal-month-label').textContent = MONTHS_ES[calMonth] + ' ' + calYear;
+  const grid = document.getElementById('cal-grid');
+  const dates = getDates();
+  const today = new Date(); today.setHours(0,0,0,0);
+
+  let html = DAYS_ES.map(d => `<div class="cal-day-hdr">${d}</div>`).join('');
+
+  const first = new Date(calYear, calMonth, 1);
+  const startWd = (first.getDay() + 6) % 7;
+  const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+  const prevMonthDays = new Date(calYear, calMonth, 0).getDate();
+
+  for (let i = startWd - 1; i >= 0; i--) {
+    html += `<div class="cal-day other-month">${prevMonthDays-i}</div>`;
+  }
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const date = new Date(calYear, calMonth, d);
+    const ds = date.toISOString().split('T')[0];
+    const wd = date.getDay();
+    const isToday = date.getTime() === today.getTime();
+    const isDone = dates.includes(ds);
+    const isWorkoutDay = [1,3,5].includes(wd);
+    let cls = 'cal-day';
+    if (isDone) cls += ' done';
+    else if (isToday) cls += ' today';
+    else if (isWorkoutDay && date <= today) cls += '';
+    else if (isWorkoutDay) cls += ' workout-day';
+    html += `<div class="${cls}">${d}</div>`;
+  }
+
+  const total = startWd + daysInMonth;
+  const remaining = (7 - (total % 7)) % 7;
+  for (let d = 1; d <= remaining; d++) html += `<div class="cal-day other-month">${d}</div>`;
+
+  grid.innerHTML = html;
+}
+
+function calPrev() { calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; } renderCalendar(); }
+function calNext() { calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; } renderCalendar(); }
+
+// ──────────────────────────────────────────────────────────────────────
+//  INIT
+// ──────────────────────────────────────────────────────────────────────
+function init() {
+  const now = new Date();
+  calYear = now.getFullYear();
+  calMonth = now.getMonth();
+  renderHome();
+}
+
+init();
+</script>
+</body>
+</html>
